@@ -4,7 +4,7 @@ execute:
   echo: false
 ---
 
-The Bernoulli process describes arrivals in discrete time. We now develop the Poisson process, which is its continuous-time analogue. We first introduce the process through exponential interarrival times and derive its counting properties. We then study superposition, splitting, and conditional arrival times, and connect the construction to continuous-time Markov chains.
+The Bernoulli process describes arrivals in discrete time. We now develop the Poisson process, which is its continuous-time analogue. We first introduce the process through exponential interarrival times and derive its counting properties. We then study conditional arrival times, splitting, superposition, and competing processes, and connect the construction to renewal processes and continuous-time Markov chains.
 
 ## From Bernoulli processes to Poisson processes
 
@@ -299,117 +299,6 @@ $$ \COV(N(I), N(J)) = λ \, |I \cap J|, $$
 where $|I \cap J|$ is the length of the overlap. To see this, separate each count into the count on the overlap and the count outside it. These three counts are independent, so only the variance of the shared count contributes to the covariance.
 :::
 
-## Superposition of Poisson processes
-
-1. Let $\{N_1(t)\}_{t \ge 0}$ and $\{N_2(t)\}_{t \ge 0}$ be independent Poisson processes with rates $λ_1$ and $λ_2$, and define
-   $$ N(t) = N_1(t) + N_2(t). $$
-   Then $\{N(t)\}_{t \ge 0}$ is a Poisson process with rate $λ_1 + λ_2$.
-
-2. To see this, consider any interval $(u, t]$. The increment
-   $$ N(t) - N(u) = [N_1(t) - N_1(u)] + [N_2(t) - N_2(u)] $$
-   is the sum of independent Poisson random variables and therefore has a $\operatorname{Poisson}((λ_1 + λ_2)(t - u))$ distribution. Increments over disjoint intervals remain independent, so this is a statement about the whole process, not about $N(t)$ at a single time.
-
-3. More generally, the superposition of independent Poisson processes with rates $λ_1, \ldots, λ_m$ is a Poisson process with rate
-   $$ λ_1 + \cdots + λ_m. $$
-
-## Splitting a Poisson process
-
-1. Suppose each arrival of a rate-$λ$ Poisson process is independently labeled type 1 with probability $p$ and type 2 with probability $1 - p$. Let $N_1(t)$ and $N_2(t)$ count the two types. Then $\{N_1(t)\}_{t \ge 0}$ and $\{N_2(t)\}_{t \ge 0}$ are independent Poisson processes with rates $pλ$ and $(1 - p)λ$, respectively.
-
-2. For fixed $t$, conditional on $N(t) = j + k$, the pair $(N_1(t), N_2(t))$ has a binomial splitting distribution:
-   $$ \PR(N_1(t) = j, N_2(t) = k \mid N(t) = j + k) = \frac{(j + k)!}{j! \, k!} p^j (1 - p)^k. $$
-   Therefore,
-   \begin{align*}
-     &\PR(N_1(t) = j, N_2(t) = k) \\
-     &\quad = \frac{(pλt)^j e^{-pλt}}{j!} \frac{((1 - p)λt)^k e^{-(1-p)λt}}{k!}.
-   \end{align*}
-   The factorization shows both the marginal Poisson distributions and their independence. Applying the same argument on disjoint intervals gives independence of the two processes.
-
-3. The same result holds for $r$ types. If an arrival is independently assigned type $i$ with probability $p_i$, where $p_1 + \cdots + p_r = 1$, then the type processes are independent Poisson processes with rates $p_iλ$.
-
-:::{#exm-poisson-web-server}
-#### Requests at a web server
-
-Let $\{N(t)\}_{t \ge 0}$ be a Poisson process with rate $λ = 10$ per minute, which counts requests received by a web server.
-
-(a) What is the expected time of the 100th request?
-
-(b) What is the probability that the time between the 100th and 101st requests exceeds one minute?
-
-(c) Each request is from Canada independently with probability $1/5$. What is the probability that no request from Canada arrives during the next two minutes?
-:::
-
-:::{.callout-note collapse="true"}
-#### Solution
-
-(a) The 100th arrival time is $S_{100} = T_1 + \cdots + T_{100}$, so
-$$ \EXP[S_{100}] = \frac{100}{10} = 10\text{ minutes}. $$
-
-(b) The waiting time $T_{101}$ is $\operatorname{Exp}(10)$, so
-$$ \PR(T_{101} > 1) = e^{-10}. $$
-
-(c) Thinning gives a Poisson process of Canadian requests with rate $2$ per minute. Thus,
-$$ \PR(N_C(2) = 0) = e^{-4}. $$
-:::
-
-:::{#exm-poisson-three-streams}
-#### Splitting into three streams
-
-Let $\{N(t)\}_{t \ge 0}$ be a Poisson process with rate $λ$. Independently assign every arrival to one of three streams with probabilities $p_1, p_2, p_3$. Show that the three output processes are independent, find their rates, and verify that their superposition recovers the original process.
-:::
-
-:::{.callout-note collapse="true"}
-#### Solution
-
-Let $N_i(t)$ count the arrivals assigned to stream $i$ by time $t$. Since every arrival is assigned to exactly one stream, $p_1 + p_2 + p_3 = 1$ and
-$$ N_1(t) + N_2(t) + N_3(t) = N(t) \quad \text{for every } t \ge 0. $$
-
-To identify the output processes, fix an interval $(u, t]$ of length $h = t - u > 0$ and write $X_i = N_i(t) - N_i(u)$. Conditional on $N(t) - N(u) = k$, the vector $(X_1, X_2, X_3)$ has a multinomial distribution with $k$ trials and probabilities $p_1, p_2, p_3$. Thus, for nonnegative integers $k_1, k_2, k_3$ and $k = k_1 + k_2 + k_3$,
-\begin{align*}
-  \PR(X_1 = k_1, X_2 = k_2, X_3 = k_3)
-  &= e^{-λh} \frac{(λh)^k}{k!} \frac{k!}{k_1! \, k_2! \, k_3!} \prod_{i=1}^3 p_i^{k_i} \\
-  &= \prod_{i=1}^3 \left[e^{-p_iλh} \frac{(p_iλh)^{k_i}}{k_i!}\right].
-\end{align*}
-The factorization shows that the three increments are independent and that
-$$ N_i(t) - N_i(u) \sim \operatorname{Poisson}(p_iλ(t - u)). $$
-
-For disjoint time intervals, the original arrival counts are independent, and the assignments of their arrivals are independent as well. Hence the vectors of output increments on disjoint intervals are independent. Together with the factorization above, this proves that the three output processes are independent Poisson processes with rates $p_1λ, p_2λ, p_3λ$.
-
-Their superposition has rate
-$$ p_1λ + p_2λ + p_3λ = λ. $$
-Moreover, the identity $N_1(t) + N_2(t) + N_3(t) = N(t)$ shows that superposition recovers the original sample path, not just its distribution.
-:::
-
-:::{#exm-poisson-fixed-total}
-#### Independent streams with a fixed total
-
-Let $\{N(t)\}_{t \ge 0}$ be a Poisson process with rate $λ$. Each arrival is independently marked red with probability $p \in (0, 1)$ and blue otherwise. The marks are independent of the process. Let $R$ and $B$ be the red and blue counts during $[0, t]$, where $t > 0$, and let $K = R + B$.
-
-By the splitting theorem, $R$ and $B$ are independent. Yet if $K = 10$, knowing $R$ determines $B$. Explain this, and calculate both the conditional and unconditional covariance.
-:::
-
-:::{.callout-note collapse="true"}
-#### Solution
-
-Conditional on $K = k$,
-$$ R \mid K = k \sim \operatorname{Binom}(k, p), \quad B = k - R. $$
-Therefore,
-$$ \COV(R, B \mid K = k) = -\VAR(R \mid K = k) = -kp(1 - p). $$
-For $k \ge 1$, the conditional correlation is $-1$ because the two counts must add to the known total.
-
-Unconditionally, the total is random, with $K \sim \operatorname{Poisson}(λt)$. By the law of total covariance,
-\begin{align*}
-  \COV(R, B)
-  &= \EXP[\COV(R, B \mid K)] + \COV(\EXP[R \mid K], \EXP[B \mid K]) \\
-  &= -p(1 - p) \EXP[K] + \COV(pK, (1 - p)K) \\
-  &= -p(1 - p)λt + p(1 - p)λt \\
-  &= 0.
-\end{align*}
-The negative covariance at a fixed total is exactly offset by variation in the total because larger totals tend to produce more arrivals of both colours.
-
-Zero covariance alone does not establish independence; independence follows from the splitting theorem. There is no contradiction because independence need not survive conditioning on a common total.
-:::
-
 ## Conditional arrival times
 
 1. Suppose that $N(t) = 1$. Conditional on this event, the single arrival time $S_1$ is uniformly distributed on $[0, t]$. For $0 \le u \le t$,
@@ -607,6 +496,117 @@ Its conditional mean-square error is
 \end{align*}
 
 (c) The rate cancels from the conditional probability. Equivalently, given the total count, the arrival times are obtained by sorting independent uniform points over the hour. Each point falls in the first 20 minutes with probability $1/3$.
+:::
+
+## Splitting a Poisson process
+
+1. Suppose each arrival of a rate-$λ$ Poisson process is independently labeled type 1 with probability $p$ and type 2 with probability $1 - p$. Let $N_1(t)$ and $N_2(t)$ count the two types. Then $\{N_1(t)\}_{t \ge 0}$ and $\{N_2(t)\}_{t \ge 0}$ are independent Poisson processes with rates $pλ$ and $(1 - p)λ$, respectively.
+
+2. For fixed $t$, conditional on $N(t) = j + k$, the pair $(N_1(t), N_2(t))$ has a binomial splitting distribution:
+   $$ \PR(N_1(t) = j, N_2(t) = k \mid N(t) = j + k) = \frac{(j + k)!}{j! \, k!} p^j (1 - p)^k. $$
+   Therefore,
+   \begin{align*}
+     &\PR(N_1(t) = j, N_2(t) = k) \\
+     &\quad = \frac{(pλt)^j e^{-pλt}}{j!} \frac{((1 - p)λt)^k e^{-(1-p)λt}}{k!}.
+   \end{align*}
+   The factorization shows both the marginal Poisson distributions and their independence. Applying the same argument on disjoint intervals gives independence of the two processes.
+
+3. The same result holds for $r$ types. If an arrival is independently assigned type $i$ with probability $p_i$, where $p_1 + \cdots + p_r = 1$, then the type processes are independent Poisson processes with rates $p_iλ$.
+
+:::{#exm-poisson-web-server}
+#### Requests at a web server
+
+Let $\{N(t)\}_{t \ge 0}$ be a Poisson process with rate $λ = 10$ per minute, which counts requests received by a web server.
+
+(a) What is the expected time of the 100th request?
+
+(b) What is the probability that the time between the 100th and 101st requests exceeds one minute?
+
+(c) Each request is from Canada independently with probability $1/5$. What is the probability that no request from Canada arrives during the next two minutes?
+:::
+
+:::{.callout-note collapse="true"}
+#### Solution
+
+(a) The 100th arrival time is $S_{100} = T_1 + \cdots + T_{100}$, so
+$$ \EXP[S_{100}] = \frac{100}{10} = 10\text{ minutes}. $$
+
+(b) The waiting time $T_{101}$ is $\operatorname{Exp}(10)$, so
+$$ \PR(T_{101} > 1) = e^{-10}. $$
+
+(c) Thinning gives a Poisson process of Canadian requests with rate $2$ per minute. Thus,
+$$ \PR(N_C(2) = 0) = e^{-4}. $$
+:::
+
+:::{#exm-poisson-fixed-total}
+#### Independent streams with a fixed total
+
+Let $\{N(t)\}_{t \ge 0}$ be a Poisson process with rate $λ$. Each arrival is independently marked red with probability $p \in (0, 1)$ and blue otherwise. The marks are independent of the process. Let $R$ and $B$ be the red and blue counts during $[0, t]$, where $t > 0$, and let $K = R + B$.
+
+By the splitting theorem, $R$ and $B$ are independent. Yet if $K = 10$, knowing $R$ determines $B$. Explain this, and calculate both the conditional and unconditional covariance.
+:::
+
+:::{.callout-note collapse="true"}
+#### Solution
+
+Conditional on $K = k$,
+$$ R \mid K = k \sim \operatorname{Binom}(k, p), \quad B = k - R. $$
+Therefore,
+$$ \COV(R, B \mid K = k) = -\VAR(R \mid K = k) = -kp(1 - p). $$
+For $k \ge 1$, the conditional correlation is $-1$ because the two counts must add to the known total.
+
+Unconditionally, the total is random, with $K \sim \operatorname{Poisson}(λt)$. By the law of total covariance,
+\begin{align*}
+  \COV(R, B)
+  &= \EXP[\COV(R, B \mid K)] + \COV(\EXP[R \mid K], \EXP[B \mid K]) \\
+  &= -p(1 - p) \EXP[K] + \COV(pK, (1 - p)K) \\
+  &= -p(1 - p)λt + p(1 - p)λt \\
+  &= 0.
+\end{align*}
+The negative covariance at a fixed total is exactly offset by variation in the total because larger totals tend to produce more arrivals of both colours.
+
+Zero covariance alone does not establish independence; independence follows from the splitting theorem. There is no contradiction because independence need not survive conditioning on a common total.
+:::
+
+## Superposition of Poisson processes
+
+1. Let $\{N_1(t)\}_{t \ge 0}$ and $\{N_2(t)\}_{t \ge 0}$ be independent Poisson processes with rates $λ_1$ and $λ_2$, and define
+   $$ N(t) = N_1(t) + N_2(t). $$
+   Then $\{N(t)\}_{t \ge 0}$ is a Poisson process with rate $λ_1 + λ_2$.
+
+2. To see this, consider any interval $(u, t]$. The increment
+   $$ N(t) - N(u) = [N_1(t) - N_1(u)] + [N_2(t) - N_2(u)] $$
+   is the sum of independent Poisson random variables and therefore has a $\operatorname{Poisson}((λ_1 + λ_2)(t - u))$ distribution. Increments over disjoint intervals remain independent, so this is a statement about the whole process, not about $N(t)$ at a single time.
+
+3. More generally, the superposition of independent Poisson processes with rates $λ_1, \ldots, λ_m$ is a Poisson process with rate
+   $$ λ_1 + \cdots + λ_m. $$
+
+:::{#exm-poisson-three-streams}
+#### Splitting into three streams
+
+Let $\{N(t)\}_{t \ge 0}$ be a Poisson process with rate $λ$. Independently assign every arrival to one of three streams with probabilities $p_1, p_2, p_3$. Show that the three output processes are independent, find their rates, and verify that their superposition recovers the original process.
+:::
+
+:::{.callout-note collapse="true"}
+#### Solution
+
+Let $N_i(t)$ count the arrivals assigned to stream $i$ by time $t$. Since every arrival is assigned to exactly one stream, $p_1 + p_2 + p_3 = 1$ and
+$$ N_1(t) + N_2(t) + N_3(t) = N(t) \quad \text{for every } t \ge 0. $$
+
+To identify the output processes, fix an interval $(u, t]$ of length $h = t - u > 0$ and write $X_i = N_i(t) - N_i(u)$. Conditional on $N(t) - N(u) = k$, the vector $(X_1, X_2, X_3)$ has a multinomial distribution with $k$ trials and probabilities $p_1, p_2, p_3$. Thus, for nonnegative integers $k_1, k_2, k_3$ and $k = k_1 + k_2 + k_3$,
+\begin{align*}
+  \PR(X_1 = k_1, X_2 = k_2, X_3 = k_3)
+  &= e^{-λh} \frac{(λh)^k}{k!} \frac{k!}{k_1! \, k_2! \, k_3!} \prod_{i=1}^3 p_i^{k_i} \\
+  &= \prod_{i=1}^3 \left[e^{-p_iλh} \frac{(p_iλh)^{k_i}}{k_i!}\right].
+\end{align*}
+The factorization shows that the three increments are independent and that
+$$ N_i(t) - N_i(u) \sim \operatorname{Poisson}(p_iλ(t - u)). $$
+
+For disjoint time intervals, the original arrival counts are independent, and the assignments of their arrivals are independent as well. Hence the vectors of output increments on disjoint intervals are independent. Together with the factorization above, this proves that the three output processes are independent Poisson processes with rates $p_1λ, p_2λ, p_3λ$.
+
+Their superposition has rate
+$$ p_1λ + p_2λ + p_3λ = λ. $$
+Moreover, the identity $N_1(t) + N_2(t) + N_3(t) = N(t)$ shows that superposition recovers the original sample path, not just its distribution.
 :::
 
 ## Competing Poisson processes
