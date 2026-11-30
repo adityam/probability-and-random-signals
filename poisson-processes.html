@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Aditya Mahajan">
-<meta name="dcterms.date" content="2026-11-26">
+<meta name="dcterms.date" content="2026-11-30">
 <meta name="description" content="Course Notes for ECSE 509 (McGill University)">
 
 <title>13&nbsp; Poisson processes – Probability and Random Signals II</title>
@@ -593,7 +593,7 @@ window.Quarto = {
     <div>
     <div class="quarto-title-meta-heading">Updated</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">November 26, 2026</p>
+      <p class="date">November 30, 2026</p>
     </div>
   </div>
   
@@ -605,7 +605,7 @@ window.Quarto = {
 </header>
 
 
-<p>The Bernoulli process describes arrivals in discrete time. We now develop the Poisson process, which is its continuous-time analogue. We first introduce the process through exponential interarrival times and derive its counting properties. We then study conditional arrival times, splitting, superposition, and competing processes, and connect the construction to renewal processes and continuous-time Markov chains.</p>
+<p>The Bernoulli process describes arrivals in discrete time. We now develop the Poisson process, which is its continuous-time analog. We first introduce the process through exponential interarrival times and derive its counting properties. We then study conditional arrival times, splitting, superposition, and competing processes, and connect the construction to renewal processes and continuous-time Markov chains.</p>
 <section id="from-bernoulli-processes-to-poisson-processes" class="level2" data-number="13.1">
 <h2 data-number="13.1" class="anchored" data-anchor-id="from-bernoulli-processes-to-poisson-processes"><span class="header-section-number">13.1</span> From Bernoulli processes to Poisson processes</h2>
 <ol type="1">
@@ -645,7 +645,7 @@ window.Quarto = {
 <section id="exponential-interarrival-times" class="level2" data-number="13.2">
 <h2 data-number="13.2" class="anchored" data-anchor-id="exponential-interarrival-times"><span class="header-section-number">13.2</span> Exponential interarrival times</h2>
 <ol type="1">
-<li><p>The geometric distribution is the only memoryless distribution on the positive integers. Its continuous-time analogue is the exponential distribution. If <span class="math inline">\(T \sim \operatorname{Exp}(λ)\)</span>, where <span class="math inline">\(λ &gt; 0\)</span>, then <span class="math display">\[ f_T(t) = λe^{-λt}, \quad F_T(t) = 1 - e^{-λt}, \quad t \ge 0. \]</span> Its MGF is <span class="math display">\[ M_T(s) = \frac{λ}{λ - s}, \quad \operatorname{Re}(s) &lt; λ. \]</span> Its mean and variance are <span class="math display">\[ \EXP[T] = \frac1λ, \quad \VAR(T) = \frac1{λ^2}. \]</span> The parameter <span class="math inline">\(λ\)</span> is called the <strong>rate</strong>.</p></li>
+<li><p>The geometric distribution is the only memoryless distribution on the positive integers. Its continuous-time analog is the exponential distribution. If <span class="math inline">\(T \sim \operatorname{Exp}(λ)\)</span>, where <span class="math inline">\(λ &gt; 0\)</span>, then <span class="math display">\[ f_T(t) = λe^{-λt}, \quad F_T(t) = 1 - e^{-λt}, \quad t \ge 0. \]</span> Its MGF is <span class="math display">\[ M_T(s) = \frac{λ}{λ - s}, \quad \operatorname{Re}(s) &lt; λ. \]</span> Its mean and variance are <span class="math display">\[ \EXP[T] = \frac1λ, \quad \VAR(T) = \frac1{λ^2}. \]</span> The parameter <span class="math inline">\(λ\)</span> is called the <strong>rate</strong>.</p></li>
 <li><p>The exponential distribution is memoryless: for <span class="math inline">\(u, t \ge 0\)</span>, <span class="math display">\[ \PR(T &gt; u + t \mid T &gt; u) = \frac{e^{-λ(u+t)}}{e^{-λu}} = e^{-λt} = \PR(T &gt; t). \]</span> Thus, given that no arrival has occurred by time <span class="math inline">\(u\)</span>, the remaining waiting time has the same distribution as the original waiting time.</p></li>
 <li><p>The converse is also true.</p>
 <div id="exm-memoryless-exponential" class="theorem example">
@@ -1120,7 +1120,7 @@ Figure&nbsp;13.2: Sorting changes the labels, not the locations of the sampled p
   &amp;= -p(1 - p) \EXP[K] + \COV(pK, (1 - p)K) \\
   &amp;= -p(1 - p)λt + p(1 - p)λt \\
   &amp;= 0.
-\end{align*}\]</span> The negative covariance at a fixed total is exactly offset by variation in the total because larger totals tend to produce more arrivals of both colours.</p>
+\end{align*}\]</span> The negative covariance at a fixed total is exactly offset by variation in the total because larger totals tend to produce more arrivals of both colors.</p>
 <p>Zero covariance alone does not establish independence; independence follows from the splitting theorem. There is no contradiction because independence need not survive conditioning on a common total.</p>
 </div>
 </div>
@@ -1273,7 +1273,7 @@ Figure&nbsp;13.2: Sorting changes the labels, not the locations of the sampled p
 </div>
 </div>
 <ol start="4" type="1">
-<li>Sampling an object through one of its parts favours larger objects. This is called <strong>size bias</strong>. To see this, consider a batch of <span class="math inline">\(C\)</span> cookies containing at least one chocolate chip in total. Let <span class="math inline">\(c_k\)</span> be the number of cookies with exactly <span class="math inline">\(k\)</span> chips. If a cookie is chosen uniformly from the batch and <span class="math inline">\(X\)</span> is its number of chips, then <span class="math display">\[ p_k = \PR(X = k) = \frac{c_k}{C}, \quad \EXP[X] = \sum_{k=0}^{∞} k p_k. \]</span> Now choose a chip uniformly from all the chips in the batch, and let <span class="math inline">\(Y\)</span> be the number of chips in its cookie. The cookies with <span class="math inline">\(k\)</span> chips contribute <span class="math inline">\(k c_k\)</span> chips, while the whole batch contains <span class="math inline">\(\sum_{j=0}^{∞} j c_j = C \EXP[X]\)</span> chips. Therefore, <span class="math display">\[\begin{align*}
+<li>Sampling an object through one of its parts favors larger objects. This is called <strong>size bias</strong>. To see this, consider a batch of <span class="math inline">\(C\)</span> cookies containing at least one chocolate chip in total. Let <span class="math inline">\(c_k\)</span> be the number of cookies with exactly <span class="math inline">\(k\)</span> chips. If a cookie is chosen uniformly from the batch and <span class="math inline">\(X\)</span> is its number of chips, then <span class="math display">\[ p_k = \PR(X = k) = \frac{c_k}{C}, \quad \EXP[X] = \sum_{k=0}^{∞} k p_k. \]</span> Now choose a chip uniformly from all the chips in the batch, and let <span class="math inline">\(Y\)</span> be the number of chips in its cookie. The cookies with <span class="math inline">\(k\)</span> chips contribute <span class="math inline">\(k c_k\)</span> chips, while the whole batch contains <span class="math inline">\(\sum_{j=0}^{∞} j c_j = C \EXP[X]\)</span> chips. Therefore, <span class="math display">\[\begin{align*}
   \PR(Y = k)
   &amp;= \frac{k c_k}{\sum_{j=0}^{∞} j c_j} \\
   &amp;= \frac{k p_k}{\EXP[X]}, \quad k = 0, 1, \ldots.
