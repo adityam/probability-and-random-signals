@@ -4,7 +4,7 @@ execute:
   echo: false
 ---
 
-The Bernoulli process describes arrivals in discrete time. We now develop the Poisson process, which is its continuous-time analogue. We first introduce the process through exponential interarrival times and derive its counting properties. We then study conditional arrival times, splitting, superposition, and competing processes, and connect the construction to renewal processes and continuous-time Markov chains.
+The Bernoulli process describes arrivals in discrete time. We now develop the Poisson process, which is its continuous-time analog. We first introduce the process through exponential interarrival times and derive its counting properties. We then study conditional arrival times, splitting, superposition, and competing processes, and connect the construction to renewal processes and continuous-time Markov chains.
 
 ## From Bernoulli processes to Poisson processes
 
@@ -64,7 +64,7 @@ The Bernoulli process describes arrivals in discrete time. We now develop the Po
 
 ## Exponential interarrival times
 
-1. The geometric distribution is the only memoryless distribution on the positive integers. Its continuous-time analogue is the exponential distribution. If $T \sim \operatorname{Exp}(λ)$, where $λ > 0$, then
+1. The geometric distribution is the only memoryless distribution on the positive integers. Its continuous-time analog is the exponential distribution. If $T \sim \operatorname{Exp}(λ)$, where $λ > 0$, then
    $$ f_T(t) = λe^{-λt}, \quad F_T(t) = 1 - e^{-λt}, \quad t \ge 0. $$
    Its MGF is
    $$ M_T(s) = \frac{λ}{λ - s}, \quad \operatorname{Re}(s) < λ. $$
@@ -563,7 +563,7 @@ Unconditionally, the total is random, with $K \sim \operatorname{Poisson}(λt)$.
   &= -p(1 - p)λt + p(1 - p)λt \\
   &= 0.
 \end{align*}
-The negative covariance at a fixed total is exactly offset by variation in the total because larger totals tend to produce more arrivals of both colours.
+The negative covariance at a fixed total is exactly offset by variation in the total because larger totals tend to produce more arrivals of both colors.
 
 Zero covariance alone does not establish independence; independence follows from the splitting theorem. There is no contradiction because independence need not survive conditioning on a common total.
 :::
@@ -740,7 +740,7 @@ For $k = 0, 1, \ldots$,
 Keeping every second arrival therefore gives the same long-run rate as independent thinning with probability $1/2$, but a different process.
 :::
 
-4. Sampling an object through one of its parts favours larger objects. This is called **size bias**. To see this, consider a batch of $C$ cookies containing at least one chocolate chip in total. Let $c_k$ be the number of cookies with exactly $k$ chips. If a cookie is chosen uniformly from the batch and $X$ is its number of chips, then
+4. Sampling an object through one of its parts favors larger objects. This is called **size bias**. To see this, consider a batch of $C$ cookies containing at least one chocolate chip in total. Let $c_k$ be the number of cookies with exactly $k$ chips. If a cookie is chosen uniformly from the batch and $X$ is its number of chips, then
    $$ p_k = \PR(X = k) = \frac{c_k}{C}, \quad \EXP[X] = \sum_{k=0}^{∞} k p_k. $$
    Now choose a chip uniformly from all the chips in the batch, and let $Y$ be the number of chips in its cookie. The cookies with $k$ chips contribute $k c_k$ chips, while the whole batch contains $\sum_{j=0}^{∞} j c_j = C \EXP[X]$ chips. Therefore,
    \begin{align*}

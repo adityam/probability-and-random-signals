@@ -4,21 +4,54 @@ execute:
   echo: false
 ---
 
-In this lecture, we pass from discrete-time Markov chains to continuous time. In discrete time, the process can change state only at integer times. A **continuous-time Markov chain** $\{X(t)\}_{t \ge 0}$ can change state at any time. As before, the state summarizes all the information from the past that is relevant for the future: conditioned on $X(t)$, the evolution after time $t$ is independent of the evolution before time $t$. We focus on time-homogeneous chains on a finite state space $\ALPHABET X$.
+In this lecture, we pass from discrete-time Markov chains to continuous time. In discrete time, the process can change state only at integer times. In continuous time, the process can change state at any time.
+
+Let $\ALPHABET X$ be a finite set. A stochastic process $\{X(t)\}_{t \ge 0}$, $X(t) \in \ALPHABET X$, is called a **continuous-time Markov chain** if it satisfies the _Markov property_: for any $s, t \ge 0$ and $j \in \ALPHABET X$,
+\begin{equation}\tag{Markov property}\label{eq:ct-Markov}
+  \PR(X(t + s) = j \mid X(τ), 0 \le τ \le t) = \PR(X(t + s) = j \mid X(t)).
+\end{equation}
+The left-hand side conditions on the entire history up to time $t$, i.e., on the σ-algebra $\mathcal F_t = σ(X(τ) : 0 \le τ \le t)$. As in discrete time, **conditioned on the present, the past is independent of the future**. Equivalently, for any times $0 \le t_0 < t_1 < \cdots < t_{n+1}$ and any states $x_0, \ldots, x_{n+1} \in \ALPHABET X$ such that $\PR(X(t_0) = x_0, \ldots, X(t_n) = x_n) > 0$,
+$$
+  \PR(X(t_{n+1}) = x_{n+1} \mid X(t_0) = x_0, \ldots, X(t_n) = x_n) = \PR(X(t_{n+1}) = x_{n+1} \mid X(t_n) = x_n).
+$$
+Thus, sampling a continuous-time Markov chain at any increasing sequence of times gives a discrete-time Markov chain.
+
+The chain is called **time-homogeneous** if the right-hand side of \eqref{eq:ct-Markov} does not depend on $t$, i.e., if $\PR(X(t + s) = j \mid X(t) = i)$ depends only on $i$, $j$, and $s$. As in discrete time, we focus on time-homogeneous chains. We also assume that the sample paths are right-continuous and piecewise constant, so that the chain stays in each state it visits for a positive amount of time.
+
+## From discrete to continuous time
+
+1. Consider the on-off chain of @exm-on-off, with transition matrix
+   $$ \MATRIX{1 - a & a \\ b & 1 - b}. $$
+   Once the chain enters state $0$, it stays there for a number of steps $T_0$ before moving to state $1$. At each step, the chain leaves state $0$ with probability $a$, independently of how long it has already been there, so $T_0$ is geometric:
+   $$ \PR(T_0 = k) = (1 - a)^{k-1} a, \quad k = 1, 2, \ldots. $$
+   Similarly, the number of steps $T_1$ spent in state $1$ is geometric with parameter $b$. A two-state chain that leaves one state must go to the other. Thus, the on-off chain alternates between the two states, and the lengths of successive visits are independent geometric random variables, with parameter $a$ in state $0$ and $b$ in state $1$. These two geometric distributions describe the chain completely.
+
+2. With three or more states, we also need to know where the chain goes when it leaves a state. Consider a discrete-time Markov chain $\{X_n\}_{n \ge 0}$ with transition matrix $\widetilde P$ (we reserve $P$ for a different matrix below). As in the two-state case, the time spent in state $i$ is geometric with parameter $1 - \widetilde P_{ii}$. Suppose $\widetilde P_{ii} < 1$. When the chain leaves state $i$, it moves to state $j \ne i$ with probability
+   $$ P_{ij} = \PR(X_{n+1} = j \mid X_n = i, X_{n+1} \ne i) = \frac{\widetilde P_{ij}}{1 - \widetilde P_{ii}}, \quad P_{ii} = 0. $$
+   Thus, row $i$ of $P$ is obtained from row $i$ of $\widetilde P$ by setting the diagonal entry to zero and renormalizing the off-diagonal entries to sum to one. Starting from state $i$, the probability that the chain stays in $i$ for exactly $k$ steps and then moves to $j$ is
+   $$ \widetilde P_{ii}^{\,k-1} (1 - \widetilde P_{ii}) \cdot P_{ij}, $$
+   so the time spent in state $i$ is independent of the next state.
+
+   Consequently, a discrete-time Markov chain is completely described by the parameters $1 - \widetilde P_{ii}$ of its geometric holding times and by the matrix $P$: when the chain enters state $i$, it stays there for a geometric number of steps and then jumps according to row $i$ of $P$. Conversely, $\widetilde P_{ij} = (1 - \widetilde P_{ii}) P_{ij}$ for $j \ne i$. (If $\widetilde P_{ii} = 1$, state $i$ is absorbing, the chain never leaves, and we set $P_{ii} = 1$.)
+
+3. In continuous time, the natural analog of the geometric distribution is the exponential distribution. The geometric distribution is the only memoryless distribution on the positive integers, and the exponential distribution is the only continuous memoryless distribution (@exm-memoryless-exponential). We therefore keep the matrix $P$ and replace the geometric holding time in state $i$ by an exponential holding time with rate $ν_i$. For the on-off chain, replacing the geometric visits with parameters $a$ and $b$ by exponential visits with rates $α$ and $β$ gives a process that alternates between states $0$ and $1$; this is @exm-two-state-ctmc below. In general, a continuous-time Markov chain is constructed as follows. The initial state $X(0)$ is drawn from an initial distribution. Whenever the chain enters state $i$, two ingredients determine its evolution:
+
+   - **when** the chain jumps: it remains in $i$ for an exponentially distributed **holding time** with rate $ν_i$;
+   - **where** the chain jumps: at the end of the holding time, it moves to state $j$ with probability $P_{ij}$, where $P_{ii} = 0$ and $\sum_{j \ne i} P_{ij} = 1$.
+
+   The successive states visited by the process form a discrete-time Markov chain with transition matrix $P$, called the **embedded jump chain**. Conditioned on this sequence of states, the successive holding times are independent.
 
 ## Holding times and the embedded chain
 
-1. Continuous-time Markov chains are constructed as follows. Whenever the chain enters state $i$, it remains there for an exponentially distributed **holding time** with rate $ν_i$. At the end of the holding time, it jumps to state $j$ with probability $P_{ij}$, where
-   $$ P_{ii} = 0, \quad \sum_{j \ne i} P_{ij} = 1. $$
-   The successive states visited by the process form a discrete-time Markov chain with transition matrix $P$, called the **embedded jump chain**. The rates $ν_i$ determine when the process jumps; $P$ determines where it jumps.
-
-   If $ν_i = 0$, state $i$ is absorbing and its holding time is infinite. In that case, the corresponding row of $P$ is irrelevant.
+1. The holding times must be exponential. Let $T$ be the holding time in the initial state, and, as in discrete time, let $\PR_i$ denote probability conditioned on $X(0) = i$. Since $\{T > s\} = \{X(τ) = i \text{ for } 0 \le τ \le s\}$, the Markov property and time homogeneity give
+   $$ \PR_i(T > s + u \mid T > s) = \PR_i(T > u), \quad s, u \ge 0. $$
+   Thus $T$ is memoryless, and by @exm-memoryless-exponential it is exponential. A non-exponential holding time would make the time already spent in a state relevant for the future, which is incompatible with the Markov property.
 
 2. The **transition rate** from state $i$ to state $j$ is
-   $$ q_{ij} = ν_i P_{ij}, \qquad j \ne i. $$
-   Hence
-   $$ ν_i = \sum_{j \ne i} q_{ij}, \qquad P_{ij} = \frac{q_{ij}}{ν_i} $$
-   whenever $ν_i > 0$. Specifying the holding rates and the embedded jump probabilities is equivalent to specifying the transition rates $q_{ij}$.
+   $$ q_{ij} = ν_i P_{ij}, \quad j \ne i. $$
+   This is the continuous-time counterpart of $\widetilde P_{ij} = (1 - \widetilde P_{ii}) P_{ij}$ in the previous section: the probability $1 - \widetilde P_{ii}$ of leaving $i$ in one step is replaced by the rate $ν_i$ of leaving $i$. Since $\sum_{j \ne i} P_{ij} = 1$,
+   $$ ν_i = \sum_{j \ne i} q_{ij}, \quad P_{ij} = \frac{q_{ij}}{ν_i} $$
+   whenever $ν_i > 0$. If $ν_i = 0$, state $i$ is absorbing: its holding time is infinite and $q_{ij} = 0$ for every $j \ne i$. As in discrete time, we set $P_{ii} = 1$ for such a state, so that $i$ is also absorbing in the embedded chain. Specifying the holding rates and the embedded jump probabilities is equivalent to specifying the transition rates $q_{ij}$.
 
 3. There is a useful equivalent picture. While the process is in state $i$, imagine an independent exponential clock of rate $q_{ij}$ for every $j \ne i$. The first clock to ring determines the next state. The minimum of these clocks is exponential with rate
    $$ \sum_{j \ne i} q_{ij} = ν_i, $$
@@ -27,17 +60,21 @@ In this lecture, we pass from discrete-time Markov chains to continuous time. In
    This is the **competing exponential clocks** construction. It is the same mechanism we used for competing Poisson processes.
 
 4. The transition rates are collected in the **generator matrix** $Q$, where
-   $$ Q_{ij} = q_{ij} \quad (j \ne i), \qquad Q_{ii} = -\sum_{j \ne i} q_{ij} = -ν_i. $$
+   $$ Q_{ij} = q_{ij} \quad (j \ne i), \quad Q_{ii} = -\sum_{j \ne i} q_{ij} = -ν_i. $$
    The off-diagonal entries of $Q$ are nonnegative and every row sums to zero:
-   $$ Q\mathbf 1 = \mathbf 0. $$
+   $$ Q \ONES = \mathbf 0. $$
+   In matrix form, with $D_ν = \operatorname{diag}(ν_i)$,
+   $$ Q = D_ν(P - I). $$
    As in discrete time, a time-homogeneous continuous-time Markov chain is completely specified by its initial distribution and $Q$.
 
-5. Such Markov chains can also be visualized using **state transition diagrams**. The drawing convention is the same as in discrete time, with one difference: the edge labels are the off-diagonal rates $q_{ij}$ from $Q$, and self-loops are **not** drawn. In discrete time, a self-loop at $i$ records $P_{ii}$. In continuous time, remaining in $i$ for a short interval is already encoded by the holding rate $ν_i = -Q_{ii}$, so a self-loop is redundant.
+   The generator $Q$ should not be confused with the matrix $Q$ of transition probabilities among transient states in the canonical form used for [absorbing and censored discrete-time chains](markov-chains.qmd#hitting-times-and-absorption-probabilities).
+
+5. Such Markov chains can also be visualized using **state transition diagrams**. The drawing convention is the same as in discrete time, with one difference: the edge labels are the off-diagonal rates $q_{ij}$ from $Q$, and self-loops are **not** drawn. In discrete time, a self-loop at $i$ records the probability of remaining in $i$ for one step. In continuous time, remaining in $i$ for a short interval is already encoded by the holding rate $ν_i = -Q_{ii}$, so a self-loop is redundant.
 
    Given a diagram, the generator is recovered by reading $Q_{ij} = q_{ij}$ from the directed edge $i \to j$ (for $j \ne i$) and setting
    $$ Q_{ii} = -\sum_{j \ne i} q_{ij}. $$
    The holding rates and embedded jump probabilities then follow from
-   $$ ν_i = -Q_{ii}, \qquad P_{ij} = \frac{q_{ij}}{ν_i} \quad (j \ne i), \qquad P_{ii} = 0, $$
+   $$ ν_i = -Q_{ii}, \quad P_{ij} = \frac{q_{ij}}{ν_i} \quad (j \ne i), \quad P_{ii} = 0, $$
    whenever $ν_i > 0$.
 
 6. :::{#exm-two-state-ctmc}
@@ -45,7 +82,7 @@ In this lecture, we pass from discrete-time Markov chains to continuous time. In
 
    Suppose a system switches from state $0$ to state $1$ at rate $α > 0$ and from state $1$ to state $0$ at rate $β > 0$. The holding times in $0$ and $1$ are exponential with rates $α$ and $β$. The embedded jump chain alternates between the two states, and the generator is
    $$ Q = \MATRIX{-α & α \\ β & -β}. $$
-   For example, this can model a component that fails at rate $α$ and is repaired at rate $β$. The corresponding diagram has an edge $0 \to 1$ labeled $α$ and an edge $1 \to 0$ labeled $β$, with no self-loops.
+   This is the continuous-time version of the on-off chain in the previous section, with the geometric visits replaced by exponential ones. For example, this can model a component that fails at rate $α$ and is repaired at rate $β$. The corresponding diagram has an edge $0 \to 1$ labeled $α$ and an edge $1 \to 0$ labeled $β$, with no self-loops.
 
    ![Two-state continuous-time Markov chain](figures/svg/ctmc-examples1.svg)
 
@@ -130,7 +167,7 @@ Plot.plot({
      \PR(N(t + h) - N(t) \ge 2) &= o(h).
    \end{align*}
    Here $o(h)$ denotes a term negligible compared with $h$, i.e.,
-   $$ \frac{o(h)}{h} \longrightarrow 0 \quad\text{as }h \to 0. $$
+   $$ \frac{o(h)}{h} \longrightarrow 0 \quad \text{as } h \to 0. $$
 
 2. Continuous-time Markov chains have the same local description. The probability of leaving state $i$ in an interval of length $h$ is $ν_i h + o(h)$. For $j \ne i$,
    $$ \PR(X(t + h) = j \mid X(t) = i) = q_{ij} h + o(h). $$
@@ -145,16 +182,14 @@ Plot.plot({
    The notation $P(t)$ should not be confused with the matrix $P$ of the embedded jump chain. The local description above is equivalent to
    $$ P(h) = I + hQ + o(h). $$
 
-4. Conditioning on the state after time $s$ gives the **Chapman-Kolmogorov equations**
+4. Conditioning on $X(s)$ and using the Markov property gives the **Chapman-Kolmogorov equations**
    $$ P_{ij}(s + t) = \sum_{k \in \ALPHABET X} P_{ik}(s) P_{kj}(t), $$
    or, in matrix notation,
    $$ P(s + t) = P(s) P(t). $$
 
-5. Combining the Chapman-Kolmogorov equations with
-   $$ P(h) = I + hQ + o(h) $$
-   gives the **forward equation**. Writing
-   $$ P(t + h) = P(t) P(h) $$
-   and taking $h \to 0$ yields
+5. Combining the Chapman-Kolmogorov equations with the local description gives the **forward equation**. Since
+   $$ \frac{P(t + h) - P(t)}{h} = P(t) \frac{P(h) - I}{h}, $$
+   taking $h \to 0$ yields
    $$ \frac{d}{dt} P(t) = P(t) Q. $$
    With $P(0) = I$, the solution is
    $$ P(t) = \exp(tQ) = I + tQ + \frac{t^2 Q^2}{2!} + \cdots. $$
@@ -182,36 +217,36 @@ Plot.plot({
 
 ## Class structure and hitting times
 
-1. For a nonabsorbing state $i$, there is a directed edge $i \to j$ in the continuous-time chain whenever $q_{ij} > 0$, equivalently whenever $P_{ij} > 0$ in the embedded chain. Thus the continuous-time chain and its embedded chain have the same accessibility relations, communicating classes, closed classes, and irreducibility. A state with $ν_i = 0$ is an absorbing singleton class; its row in $P$ remains irrelevant. The class structure can therefore be read from the embedded chain, using the results for discrete-time Markov chains. Periodicity has no continuous-time analogue.
+1. There is a directed edge $i \to j$ in the continuous-time chain whenever $q_{ij} > 0$. For a nonabsorbing state $i$, this is equivalent to $P_{ij} > 0$ in the embedded chain, and a state with $ν_i = 0$ is absorbing in both chains. Thus the continuous-time chain and its embedded chain have the same accessibility relations, communicating classes, closed classes, and irreducibility. The class structure can therefore be read from the embedded chain, using the results for discrete-time Markov chains. Periodicity has no continuous-time analog because $P_{ii}(t) \ge e^{-ν_i t} > 0$ for every $t \ge 0$; more generally, if $j$ is accessible from $i$, then $P_{ij}(t) > 0$ for every $t > 0$.
 
-2. For a set of states $A$, define the **hitting time**
-   $$ H_A = \inf\{t \ge 0 : X(t) \in A\}. $$
+2. Recall that $\PR_i$ denotes probability conditioned on $X(0) = i$, and let $\EXP_i$ denote the corresponding expectation. For a set of states $A$, define the **hitting time**
+   $$ H^A = \inf\{t \ge 0 : X(t) \in A\}. $$
    Whether the chain reaches $A$ depends on the sequence of states visited, not on the time spent in those states. Consequently, the hitting probabilities
-   $$ h_i = \PR_i(H_A < \infty) $$
+   $$ h^A_i = \PR_i(H^A < ∞) $$
    are the same as for the embedded chain. They satisfy
-   $$ h_i = 1, \quad i \in A, \qquad h_i = \sum_j P_{ij} h_j, \quad i \notin A,\ ν_i > 0. $$
-   Equivalently,
-   $$ \sum_j q_{ij} h_j = 0, \qquad i \notin A,\ ν_i > 0. $$
+   $$ h^A_i = 1, \quad i \in A, \quad h^A_i = \sum_j P_{ij} h^A_j, \quad i \notin A,\ ν_i > 0. $$
+   Multiplying by $ν_i$ and using $Q_{ij} = ν_i P_{ij}$ for $j \ne i$ and $Q_{ii} = -ν_i$ gives the equivalent form
+   $$ \sum_j Q_{ij} h^A_j = 0, \quad i \notin A,\ ν_i > 0. $$
    An absorbing state outside $A$ has hitting probability zero. Absorption probabilities are obtained in the same way. As in discrete time, the desired probabilities are the minimal nonnegative solution when the equations do not have a unique solution.
 
 3. The **mean hitting time** does depend on the holding rates. Let
-   $$ m_i = \EXP_i[H_A]. $$
+   $$ m^A_i = \EXP_i[H^A]. $$
    Starting from $i \notin A$, the process first spends a mean time $1/ν_i$ in state $i$ and then moves according to $P$. Hence
-   $$ m_i = 0, \quad i \in A, \qquad m_i = \frac{1}{ν_i} + \sum_j P_{ij} m_j, \quad i \notin A,\ ν_i > 0. $$
+   $$ m^A_i = 0, \quad i \in A, \quad m^A_i = \frac{1}{ν_i} + \sum_j P_{ij} m^A_j, \quad i \notin A,\ ν_i > 0. $$
    Equivalently,
-   $$ \sum_j q_{ij} m_j = -1, \qquad i \notin A,\ ν_i > 0. $$
+   $$ \sum_j Q_{ij} m^A_j = -1, \quad i \notin A,\ ν_i > 0. $$
    An absorbing state outside $A$ has infinite mean hitting time. The embedded path determines whether a set is reached; the holding rates determine how much time elapses before it is reached. The number of jumps alone determines the continuous-time mean only when all relevant holding rates are the same.
 
 4. :::{#exm-ctmc-mean-hitting}
    #### Mean hitting times for the three-state chain
 
-   Consider the three-state chain in @exm-ctmc-diagram-three-state, and let $A = \{0\}$. The chain is irreducible, so $H_A$ is almost surely finite from every state. Write $m_i = \EXP_i[H_A]$ for the mean time to reach state $0$. Then $m_0 = 0$.
+   Consider the three-state chain in @exm-ctmc-diagram-three-state, and let $A = \{0\}$. The chain is irreducible, so $H^A$ is almost surely finite from every state. For brevity, write $m_i$ for $m^0_i = \EXP_i[H^0]$, the mean time to reach state $0$. Then $m_0 = 0$.
 
    From state $2$, the chain can jump only to $0$, at rate $2$. Hence
    $$ m_2 = \frac{1}{2}. $$
    From state $1$, the holding rate is $ν_1 = 2$ and the embedded chain jumps to $0$ or $2$ with equal probability. Therefore
    $$ m_1 = \frac{1}{2} + \frac{1}{2} m_0 + \frac{1}{2} m_2 = \frac{1}{2} + \frac{1}{2} \cdot \frac{1}{2} = \frac{3}{4}. $$
-   Equivalently, the generator equations $\sum_j q_{ij} m_j = -1$ for $i \notin A$ are
+   Equivalently, the generator equations $\sum_j Q_{ij} m_j = -1$ for $i \notin A$ are
    \begin{align*}
      m_0 - 2 m_1 + m_2 &= -1, \\
      2 m_0 - 2 m_2 &= -1.
@@ -223,26 +258,24 @@ Plot.plot({
 ## Invariant distributions
 
 1. A probability row vector $π$ is an **invariant distribution** if initializing the chain with $X(0) \sim π$ gives $X(t) \sim π$ for every $t \ge 0$. Equivalently,
-   $$ π P(t) = π \qquad\text{for every }t \ge 0. $$
+   $$ π P(t) = π \quad \text{for every } t \ge 0. $$
 
 2. Since $P(t) = \exp(tQ)$, invariance is equivalent to
-   $$ π Q = \mathbf 0, \qquad π \mathbf 1 = 1. $$
+   $$ π Q = \mathbf 0, \quad π \ONES = 1. $$
    These are the continuous-time balance equations. As in discrete time, they say that under $π$ the total probability flow into each state equals the total probability flow out of that state.
 
 3. The invariant distribution of the embedded jump chain is related to that of the continuous-time chain. Suppose the chain is finite and irreducible, with $ν_i > 0$ for every state, and let $π^{\mathrm{embed}}$ denote the invariant distribution of the embedded chain:
    $$ π^{\mathrm{embed}} = π^{\mathrm{embed}} P. $$
-   If $D_ν = \operatorname{diag}(ν_i)$, then
-   $$ Q = D_ν(P - I). $$
-   Consequently, $π Q = \mathbf 0$ implies that $π D_ν$ is invariant for $P$. After normalization,
+   Recall that $Q = D_ν(P - I)$. Consequently, $π Q = \mathbf 0$ implies that $π D_ν$ is invariant for $P$. After normalization,
    \begin{equation}\label{eq:embedded-ctmc-invariant-relation}
      π_i^{\mathrm{embed}}
      = \frac{π_i ν_i}{\sum_k π_k ν_k},
-     \qquad
+     \quad
      π_i
      = \frac{π_i^{\mathrm{embed}} / ν_i}
             {\sum_k π_k^{\mathrm{embed}} / ν_k}.
    \end{equation}
-   The embedded chain records the fraction of jumps into each state. The continuous-time chain weights each visit by its mean holding time $1/ν_i$, so states with longer holding times receive more probability under $π$.
+   Here $π^{\mathrm{embed}}_i$ is the long-run fraction of jumps that enter state $i$. The invariant distribution $π$ weights each visit by its mean holding time $1/ν_i$, so states with longer holding times receive more probability under $π$.
 
 4. For the two-state chain, the embedded chain alternates between the two states, so
    $$ π^{\mathrm{embed}} = \MATRIX{1/2 & 1/2}. $$
@@ -252,125 +285,98 @@ Plot.plot({
 
 5. For a finite irreducible continuous-time Markov chain, the invariant distribution is unique and
    $$ \lim_{t \to \infty} P_{ij}(t) = π_j. $$
-   Unlike a discrete-time chain, no separate aperiodicity assumption is needed. The uniformization construction in the next section derives this result from the discrete-time convergence theorem.
+   Unlike a discrete-time chain, no separate aperiodicity assumption is needed. In the next section, this result is derived from the discrete-time convergence theorem using uniformization.
 
-6. More generally, suppose the packet buffer in @exm-finite-buffer-queue can hold $m$ packets. Its state space is $\{0, 1, \ldots, m\}$, and its transition rates are
-   $$ q_{i,i+1} = λ, \quad i < m, \qquad q_{i,i-1} = μ, \quad i > 0. $$
-   Arrivals in state $m$ are discarded and do not change the state. The balance equations give, with $ρ = λ/μ$,
-   $$ π_i = ρ^i π_0, \qquad i = 0, 1, \ldots, m. $$
+6. The invariant distribution also gives the long-run fraction of time spent in each state. Let the chain be finite and irreducible. Then, for any initial distribution and any $j \in \ALPHABET X$,
+   $$ \frac{1}{t} \int_0^t \IND\{X(s) = j\} \, ds \xrightarrow{\text{a.s.}} π_j \quad \text{as } t \to ∞. $$
+   More generally, for any function $f \colon \ALPHABET X \to \reals$,
+   $$ \frac{1}{t} \int_0^t f(X(s)) \, ds \xrightarrow{\text{a.s.}} \sum_{j \in \ALPHABET X} π_j f(j). $$
+   This is the continuous-time version of the ergodic property for discrete-time chains: time averages equal ensemble averages. It also explains \eqref{eq:embedded-ctmc-invariant-relation}. Over a long time interval, a fraction $π^{\mathrm{embed}}_i$ of the jumps enter state $i$, and each visit to $i$ lasts $1/ν_i$ on average, so the fraction of time spent in $i$ is proportional to $π^{\mathrm{embed}}_i / ν_i$.
+
+7. Consider again the packet buffer in @exm-finite-buffer-queue, now with capacity $K$. Its state space is $\{0, 1, \ldots, K\}$, and its transition rates are
+   $$ q_{i,i+1} = λ, \quad i < K, \quad q_{i,i-1} = μ, \quad i > 0. $$
+   Arrivals in state $K$ are discarded and do not change the state. Under $π$, the probability flows across the cut between states $i$ and $i + 1$ must balance, so $λ π_i = μ π_{i+1}$. With $ρ = λ/μ$, this gives
+   $$ π_i = ρ^i π_0, \quad i = 0, 1, \ldots, K. $$
    Therefore,
    $$
      π_i =
      \begin{cases}
-     \displaystyle\frac{(1 - ρ)ρ^i}{1 - ρ^{m+1}}, & ρ \ne 1, \\
-     \displaystyle\frac{1}{m+1}, & ρ = 1.
+     \displaystyle\frac{(1 - ρ)ρ^i}{1 - ρ^{K+1}}, & ρ \ne 1, \\
+     \displaystyle\frac{1}{K+1}, & ρ = 1.
      \end{cases}
    $$
-   Since packets arrive according to a Poisson process at a rate that does not depend on the state, an arriving packet finds the buffer full with probability $π_m$. Thus $π_m$ is the **blocking probability**, and
-   $$ λ(1 - π_m) $$
+   By the ergodic property, $π_K$ is the long-run fraction of time during which the buffer is full. Since packets arrive according to a Poisson process at a rate that does not depend on the state, an arriving packet also finds the buffer full with probability $π_K$. Thus $π_K$ is the **blocking probability**, and
+   $$ λ(1 - π_K) $$
    is the rate at which packets are admitted to the buffer.
 
 ## Uniformization
 
 1. In the embedded jump chain, the time between successive steps depends on the current state. **Uniformization** places all states on a common time scale by introducing a Poisson clock with a constant rate. Choose
-   $$
-   \bar ν\ge\max_{i\in\ALPHABET X}ν_i
-   $$
+   $$ \bar ν \ge \max_{i \in \ALPHABET X} ν_i $$
    and define
-   $$
-   \bar P=I+\frac{Q}{\bar ν}.
-   $$
+   $$ \bar P = I + \frac{Q}{\bar ν}. $$
    Since the rows of $Q$ sum to zero, $\bar P$ is a transition matrix. Its entries are
-   $$
-   \bar P_{ij}=\frac{q_{ij}}{\bar ν},\quad j\ne i,
-   \qquad
-   \bar P_{ii}=1-\frac{ν_i}{\bar ν}\ge0.
-   $$
+   $$ \bar P_{ij} = \frac{q_{ij}}{\bar ν}, \quad j \ne i, \quad \bar P_{ii} = 1 - \frac{ν_i}{\bar ν} \ge 0. $$
    Choosing $\bar ν$ strictly larger than every holding rate $ν_i$ guarantees a positive dummy self-transition at every state.
 
-2. Let $\{Z_n\}_{n\ge0}$ be a discrete-time Markov chain with transition matrix $\bar P$, and let $\{N_{\bar ν}(t)\}_{t\ge0}$ be an independent Poisson process with rate $\bar ν$. Then
-   $$
-   X(t)=Z_{N_{\bar ν}(t)}
-   $$
-   is a continuous-time Markov chain with generator $Q$. Thus, $Z_n$ is the state immediately after the $n$-th tick of the common Poisson clock. At a clock tick, the chain may remain in state $i$ with probability $\bar P_{ii}$. Such a self-transition is a **dummy transition** of the auxiliary discrete-time chain; it is not an actual jump of the continuous-time process.
+2. Let $\{Z_n\}_{n \ge 0}$ be a discrete-time Markov chain with transition matrix $\bar P$, and let $\{N_{\bar ν}(t)\}_{t \ge 0}$ be an independent Poisson process with rate $\bar ν$. Then
+   $$ X(t) = Z_{N_{\bar ν}(t)} $$
+   is a continuous-time Markov chain with generator $Q$. Here, $Z_n$ is the state immediately after the $n$-th tick of the common Poisson clock. At a clock tick, the chain may remain in state $i$ with probability $\bar P_{ii}$. Such a self-transition is a **dummy transition** of the auxiliary discrete-time chain; it is not an actual jump of the continuous-time process.
+
+   This representation makes the passage from geometric to exponential holding times at the beginning of the lecture concrete. The discrete-time chain $\bar P$ has geometric holding times with parameters $1 - \bar P_{ii} = ν_i/\bar ν$, and its renormalized jump matrix is
+   $$ \frac{\bar P_{ij}}{1 - \bar P_{ii}} = \frac{q_{ij}/\bar ν}{ν_i/\bar ν} = P_{ij}, \quad j \ne i. $$
+   In state $i$, each tick of the clock produces an actual jump with probability $ν_i/\bar ν$, independently of the other ticks. By the splitting property of Poisson processes, the actual jumps out of $i$ occur at the points of a Poisson process with rate $\bar ν \cdot ν_i/\bar ν = ν_i$. Hence a geometric number of $\operatorname{Exp}(\bar ν)$ tick intervals adds up to an $\operatorname{Exp}(ν_i)$ holding time, and $X(t)$ has the holding rates $ν_i$ and the jump matrix $P$ of the chain with generator $Q$.
 
 3. For the two-state chain in @exm-two-state-ctmc, choose $\bar ν$ strictly larger than both $α$ and $β$. Its uniformized transition matrix is
    $$
-   \bar P
-   =I+\frac{Q}{\bar ν}
-   =\MATRIX{
-      1-\frac{α}{\bar ν} & \frac{α}{\bar ν} \\
-      \frac{β}{\bar ν} & 1-\frac{β}{\bar ν}
-   }.
+     \bar P = I + \frac{Q}{\bar ν}
+     = \MATRIX{
+        1 - \frac{α}{\bar ν} & \frac{α}{\bar ν} \\
+        \frac{β}{\bar ν} & 1 - \frac{β}{\bar ν}
+     }.
    $$
-   Thus, the common clock ticks at rate $\bar ν$. In state $0$, a tick produces an actual transition with probability $α/\bar ν$ and a dummy self-transition otherwise; the corresponding probabilities in state $1$ are $β/\bar ν$ and $1-β/\bar ν$.
+   Thus, the common clock ticks at rate $\bar ν$. In state $0$, a tick produces an actual transition with probability $α/\bar ν$ and a dummy self-transition otherwise; the corresponding probabilities in state $1$ are $β/\bar ν$ and $1 - β/\bar ν$.
 
-4. For the three-state chain in @exm-ctmc-diagram-three-state, the largest holding rate is $3$. Choosing the minimal uniformization rate $\bar ν=3$ gives
+4. For the three-state chain in @exm-ctmc-diagram-three-state, the largest holding rate is $3$. Choosing the minimal uniformization rate $\bar ν = 3$ gives
    $$
-   \bar P
-   =I+\frac{Q}{3}
-   =\MATRIX{
-      0 & \frac23 & \frac13 \\
-      \frac13 & \frac13 & \frac13 \\
-      \frac23 & 0 & \frac13
-   }.
+     \bar P = I + \frac{Q}{3}
+     = \MATRIX{
+        0 & \frac23 & \frac13 \\
+        \frac13 & \frac13 & \frac13 \\
+        \frac23 & 0 & \frac13
+     }.
    $$
    The diagonal entries are the probabilities of dummy self-transitions at the ticks of the rate-$3$ Poisson clock. There is no dummy self-transition in state $0$, whose holding rate is already $3$.
 
 5. Conditioning on the number of clock ticks by time $t$ gives
-   $$
-   P(t)
-   =\EXP\left[\bar P^{N_{\bar ν}(t)}\right]
-   =e^{-\bar νt}\sum_{n=0}^{∞}\frac{(\bar νt)^n}{n!}\bar P^n
-   =e^{-\bar νt}\exp(\bar νt\bar P).
-   $$
-   Since $I$ and $\bar P$ commute and $Q=\bar ν(\bar P-I)$,
-   $$
-   e^{-\bar νt}\exp(\bar νt\bar P)
-   =\exp\bigl(\bar νt(\bar P-I)\bigr)
-   =\exp(tQ).
-   $$
+   $$ P(t) = \EXP\bigl[\bar P^{N_{\bar ν}(t)}\bigr] = e^{-\bar ν t} \sum_{n=0}^{∞} \frac{(\bar ν t)^n}{n!} \bar P^n = e^{-\bar ν t} \exp(\bar ν t \bar P). $$
+   Since $I$ and $\bar P$ commute and $Q = \bar ν(\bar P - I)$,
+   $$ e^{-\bar ν t} \exp(\bar ν t \bar P) = \exp\bigl(\bar ν t(\bar P - I)\bigr) = \exp(tQ). $$
    Uniformization therefore represents the continuous-time transition probabilities as a Poisson-weighted average of discrete-time transition probabilities.
 
 6. Many discrete-time results can now be transferred directly. Ignoring dummy self-transitions, $\bar P$ has the same class structure and hitting probabilities as the continuous-time chain. Moreover,
-   $$
-   π\bar P=π
-   \quad\Longleftrightarrow\quad
-   πQ=\mathbf 0,
-   $$
+   $$ π \bar P = π \quad\Longleftrightarrow\quad π Q = \mathbf 0, $$
    so the uniformized chain and the continuous-time chain have exactly the same invariant distributions; no scaling is needed. This differs from the embedded jump chain, whose invariant distribution must be adjusted for the state-dependent holding rates.
 
    If the continuous-time chain is finite and irreducible, choose $\bar ν$ strictly larger than every holding rate $ν_i$. Then $\bar P$ is irreducible and has a positive self-transition probability at every state, so it is aperiodic. The discrete-time convergence theorem gives
-   $$
-   \lim_{n\to∞}[\bar P^n]_{ij}=π_j.
-   $$
-   Since $N_{\bar ν}(t)\to∞$ as $t\to∞$, the representation $X(t)=Z_{N_{\bar ν}(t)}$ gives
-   $$
-   \lim_{t\to∞}P_{ij}(t)=π_j.
-   $$
+   $$ \lim_{n \to ∞} [\bar P^n]_{ij} = π_j. $$
+   Since $N_{\bar ν}(t) \to ∞$ as $t \to ∞$, the representation $X(t) = Z_{N_{\bar ν}(t)}$ gives
+   $$ \lim_{t \to ∞} P_{ij}(t) = π_j. $$
 
 7. Time quantities do require scaling. Let
-   $$
-   K_A=\inf\{n\ge0:Z_n\in A\}
-   $$
+   $$ K^A = \inf\{n \ge 0 : Z_n \in A\} $$
    be the number of uniformization steps needed to reach $A$. Since the times between clock ticks have mean $1/\bar ν$,
-   $$
-   \EXP_i[H_A]=\frac{\EXP_i[K_A]}{\bar ν},
-   $$
+   $$ \EXP_i[H^A] = \frac{\EXP_i[K^A]}{\bar ν}, $$
    whenever these expectations are finite.
 
-   For example, consider the three-state chain in @exm-ctmc-mean-hitting and use the uniformized chain computed above with $\bar ν=3$. Let $k_i=\EXP_i[K_A]$ be the mean number of uniformization steps needed to reach state $0$. The discrete-time mean hitting-time equations are
+   For example, consider the three-state chain in @exm-ctmc-mean-hitting and use the uniformized chain computed above with $\bar ν = 3$. Let $k_i = \EXP_i[K^0]$ be the mean number of uniformization steps needed to reach state $0$. The discrete-time mean hitting-time equations are
    \begin{align*}
      k_0 &= 0, \\
-     k_1 &= 1+\frac13 k_0+\frac13 k_1+\frac13 k_2, \\
-     k_2 &= 1+\frac23 k_0+\frac13 k_2.
+     k_1 &= 1 + \frac13 k_0 + \frac13 k_1 + \frac13 k_2, \\
+     k_2 &= 1 + \frac23 k_0 + \frac13 k_2.
    \end{align*}
-   Solving gives $k_1=9/4$ and $k_2=3/2$. Dividing by the common clock rate gives
-   $$
-   m_1=\frac{k_1}{\bar ν}=\frac34,
-   \qquad
-   m_2=\frac{k_2}{\bar ν}=\frac12,
-   $$
+   Solving gives $k_1 = 9/4$ and $k_2 = 3/2$. Dividing by the common clock rate gives
+   $$ m_1 = \frac{k_1}{\bar ν} = \frac34, \quad m_2 = \frac{k_2}{\bar ν} = \frac12, $$
    in agreement with the direct continuous-time calculation.
 
 ## Exercises {-}
@@ -378,12 +384,16 @@ Plot.plot({
 1. Let $\{N(t)\}_{t \ge 0}$ be a Poisson process with rate $λ$, and write
    $$ p_n(t) = \PR(N(t) = n). $$
    Use the short-interval probabilities above to show that
-   $$ p_0'(t) = -λ p_0(t), \qquad p_n'(t) = λ p_{n-1}(t) - λ p_n(t), \quad n \ge 1. $$
+   $$ p_0'(t) = -λ p_0(t), \quad p_n'(t) = λ p_{n-1}(t) - λ p_n(t), \quad n \ge 1. $$
    Solve these equations using $p_0(0) = 1$ and $p_n(0) = 0$ for $n \ge 1$. These are the simplest examples of the forward equations for a continuous-time Markov chain.
 
 2. Consider the two-state continuous-time Markov chain in @exm-two-state-ctmc. Verify directly that its transition matrix satisfies
    $$ P'(t) = P(t) Q. $$
 
-3. Consider a three-state continuous-time Markov chain with generator
-   $$ Q = \MATRIX{-3 & 2 & 1 \\ 1 & -2 & 1 \\ 2 & 0 & -2}. $$
-   Find its holding rates, embedded jump transition matrix, and invariant distribution.
+3. Consider the three-state continuous-time Markov chain in @exm-ctmc-diagram-three-state. Find its holding rates, embedded jump transition matrix, and invariant distribution.
+
+## Further reading {-}
+
+- Gubner, Section 12.5.
+- R. G. Gallager, *Discrete Stochastic Processes*, Chapter 6.
+- J. R. Norris, *Markov Chains*, Chapters 2 and 3.
